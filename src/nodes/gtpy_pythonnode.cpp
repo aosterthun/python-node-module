@@ -15,6 +15,8 @@
 #include "gtpy_contextmanager.h"
 #include "gtpy_tempdir.h"
 
+#include "../profiler/gtpy_nodeprofiler.h"
+
 #include "gt_icons.h"
 #include "gt_sharedfunction.h"
 
@@ -280,27 +282,37 @@ GtpyPythonNode::eval()
 
     GtpyContextManager::instance()->setLoggingPrefix(context, objectName());
 
-    /// handle python input variables and add also rest of the input ports
-    /// to context
-    deserializePythonData(context);
-
-    if (!GtpyContextManager::instance()->evalScript(context, script()))
     {
-        gtError() << tr("Script evaluation failed in python node");
-        gtError() << script();
+        // Hold the GIL for the whole Python execution and install the native
+        // profiler on this thread. Profile hooks are per-thread and only fire
+        // for frames entered after they are set, so the scope must live on the
+        // node-evaluation thread and wrap the complete execution: input
+        // deserialization, the user script and output serialization.
+        GTPY_GIL_SCOPE
+        gt::nodes::python::NodeProfilerScope profiler{objectName()};
 
-        for (auto&& p : ports(PortType::Out))
+        /// handle python input variables and add also rest of the input ports
+        /// to context
+        deserializePythonData(context);
+
+        if (!GtpyContextManager::instance()->evalScript(context, script()))
         {
-            setNodeData(p.id(), nullptr);
+            gtError() << tr("Script evaluation failed in python node");
+            gtError() << script();
+
+            for (auto&& p : ports(PortType::Out))
+            {
+                setNodeData(p.id(), nullptr);
+            }
+
+            return;
         }
 
-        return;
+        /// handle python output variables
+        serealizePythonData(context);
+
+        GtpyContextManager::instance()->removeAllAddedObjects(context);
     }
-
-    /// handle python output variables
-    serealizePythonData(context);
-
-    GtpyContextManager::instance()->removeAllAddedObjects(context);
 
     emit timePassed(100.);
 

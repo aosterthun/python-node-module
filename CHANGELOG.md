@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 ### Added
  - Added support for python modules compiled with python versions other than 3.9
+ - Added a native (C-level) Python profiler hook that captures every call/return
+   happening inside a Python node during evaluation, using `PyEval_SetProfile`
+   (compatible with Python 3.9)
 
 ## [0.5.0] - 2025-07-13
 ### Added

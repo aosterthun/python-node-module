@@ -16,12 +16,14 @@ set(HEADERS
     gtpn_module.h
     nodes/gtpy_pythonnode.h
     gui/gtpn_pythonscriptdialog.h
+    profiler/gtpy_nodeprofiler.h
 )
 
 set(SOURCES
     gtpn_module.cpp
     nodes/gtpy_pythonnode.cpp
     gui/gtpn_pythonscriptdialog.cpp
+    profiler/gtpy_nodeprofiler.cpp
 )
 
 set(RESOURCES
@@ -61,6 +63,7 @@ target_include_directories(PythonNode PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/data>
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/gui>
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/nodes>
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/profiler>
 )
 
 
